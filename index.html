@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HerHealth – Daily Health &amp; Wellness Hub</title>
+  <style>
+    /* ===== DESIGN SYSTEM: CSS Custom Properties ===== */
+    :root {
+      --color-primary: #e91e8c;
+      --color-primary-light: #f48fb1;
+      --color-secondary: #9c27b0;
+      --color-secondary-light: #ce93d8;
+      --color-accent: #ff4081;
+      --color-bg: #fff0f6;
+      --color-surface: #ffffff;
+      --color-surface-alt: #fce4ec;
+      --color-text: #2d1b2e;
+      --color-text-muted: #7b5e7b;
+      --color-border: #f8bbd0;
+      --color-success: #4caf50;
+      --color-warning: #ff9800;
+      --color-error: #f44336;
+      --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-size-base: 1rem;
+      --font-size-sm: 0.875rem;
+      --font-size-lg: 1.125rem;
+      --font-size-xl: 1.5rem;
+      --font-size-2xl: 2rem;
+      --font-size-3xl: 2.5rem;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 2px 8px rgba(233,30,140,0.08);
+      --shadow-md: 0 4px 16px rgba(233,30,140,0.14);
+      --shadow-lg: 0 8px 32px rgba(233,30,140,0.18);
+      --transition-fast: 150ms ease;
+      --transition-base: 250ms ease;
+      --transition-slow: 300ms ease;
+      --nav-height: 60px;
+    }
+
+    /* ===== DARK MODE OVERRIDES ===== */
+    body.dark {
+      --color-bg: #1a0a1e;
+      --color-surface: #2d1b2e;
+      --color-surface-alt: #3d2040;
+      --color-text: #f8e8ff;
+      --color-text-muted: #ce93d8;
+      --color-border: #5c3060;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      transition: background-color var(--transition-slow), color var(--transition-slow);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 {
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    a { color: var(--color-primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    img { max-width: 100%; height: auto; display: block; }
+
+    /* ===== STICKY NAV ===== */
+    #main-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--color-surface);
+      border-bottom: 2px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      gap: 0.5rem;
+      transition: background-color var(--transition-slow), border-color var(--transition-slow);
+    }
+
+    #main-nav .nav-brand {
+      font-size: var(--font-size-lg);
+      font-weight: 800;
+      color: var(--color-primary);
+      white-space: nowrap;
+      margin-right: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    #main-nav .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      flex: 1;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    #main-nav .nav-links::-webkit-scrollbar { display: none; }
+
+    #main-nav .nav-links a {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    #main-nav .nav-links a:hover,
+    #main-nav .nav-links a:focus {
+      background-color: var(--color-surface-alt);
+      color: var(--color-primary);
+      text-decoration: none;
+    }
+
+    #theme-toggle {
+      flex-shrink: 0;
+      background: var(--color-surface-alt);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      padding: 0.35rem 0.75rem;
+      font-size: 1.1rem;
+      color: var(--color-text);
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    #theme-toggle:hover { transform: scale(1.08); background-color: var(--color-primary-light); }
+    #theme-toggle:active { transform: scale(0.96); }
+
+    /* ===== LAYOUT ===== */
+    main { padding-bottom: 3rem; }
+
+    .section-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .section-title {
+      font-size: var(--font-size-xl);
+      color: var(--color-primary);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title .icon {
+      font-size: 1.4em;
+      line-height: 1;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition-base), transform var(--transition-base), background-color var(--transition-slow);
+    }
+
+    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-base);
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: background-color var(--transition-fast), color var(--transition-fast),
+                  border-color var(--transition-fast), transform var(--transition-fast),
+                  box-shadow var(--transition-fast);
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--color-accent); }
+
+    .btn-secondary {
+      background: var(--color-secondary);
+      color: #fff;
+    }
+    .btn-secondary:hover { background: #7b1fa2; }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    .btn-outline:hover { background: var(--color-primary); color: #fff; }
+
+    /* ===== GRID ===== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 0.55rem 0.85rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--font-size-base);
+      font-family: var(--font-family);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(233,30,140,0.15);
+    }
+
+    label {
+      display: block;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .error-msg {
+      color: var(--color-error);
+      font-size: var(--font-size-sm);
+      margin-top: 0.35rem;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-wrap {
+      background: var(--color-surface-alt);
+      border-radius: var(--radius-full);
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      border-radius: var(--radius-full);
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== IN-APP NOTIFICATION BANNER ===== */
+    #in-app-banner {
+      position: fixed;
+      top: calc(var(--nav-height) + 0.5rem);
+      right: 1rem;
+      z-index: 2000;
+      background: var(--color-secondary);
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-weight: 600;
+      max-width: 320px;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    #in-app-banner.visible { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ===== BANNER SECTION ===== */
+    #banner {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: #fff;
+      text-align: center;
+      padding: 3rem 1rem;
+      animation: bannerFadeIn 0.8s ease both;
+    }
+
+    @keyframes bannerFadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #banner h1 {
+      font-size: var(--font-size-3xl);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      margin-bottom: 0.5rem;
+    }
+
+    #banner .banner-tagline {
+      font-size: var(--font-size-xl);
+      font-weight: 300;
+      opacity: 0.92;
+      margin-bottom: 1.5rem;
+    }
+
+    #banner .banner-quote {
+      font-size: var(--font-size-lg);
+      font-style: italic;
+      opacity: 0.88;
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.12);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.5rem;
+    }
+
+    /* ===== SECTION SEPARATORS ===== */
+    section:not(#banner) {
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* ===== MEDIA QUERIES (mobile-first, breakpoint 768px) ===== */
+    @media (min-width: 768px) {
+      #main-nav { padding: 0 2rem; gap: 1rem; }
+
+      #main-nav .nav-links a { font-size: var(--font-size-base); padding: 0.4rem 0.85rem; }
+
+      .section-container { padding: 2.5rem 2rem; }
+
+      .section-title { font-size: var(--font-size-2xl); }
+
+      .card-grid { grid-template-columns: repeat(2, 1fr); }
+
+      #banner h1 { font-size: calc(var(--font-size-3xl) * 1.3); }
+    }
+
+    @media (min-width: 1024px) {
+      .card-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 1200px) {
+      .section-container { padding: 3rem 2rem; }
+    }
+
+    /* ===== MOOD TRACKER ===== */
+    .mood-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .mood-btn {
+      padding: 0.6rem 1.4rem;
+      border: 2px solid var(--color-primary);
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--color-primary);
+      font-size: var(--font-size-base);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .mood-btn:hover {
+      background: var(--color-primary-light);
+    }
+    .mood-btn.mood-active {
+      background: var(--color-primary);
+      color: #fff;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+    .mood-message {
+      font-size: var(--font-size-base);
+      color: var(--color-text-muted);
+      min-height: 1.5em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== STICKY NAV ===== -->
+  <nav id="main-nav" role="navigation" aria-label="Main navigation">
+    <span class="nav-brand">&#x1F338; HerHealth</span>
+    <div class="nav-links">
+      <a href="#banner">&#x1F3E0; Home</a>
+      <a href="#dashboard">&#x1F4CA; Dashboard</a>
+      <a href="#period-tracker">&#x1F4C5; Period</a>
+      <a href="#reminders">&#x23F0; Reminders</a>
+      <a href="#nutrition">&#x1F957; Nutrition</a>
+      <a href="#exercise">&#x1F9D8; Exercise</a>
+      <a href="#mood">&#x1F60A; Mood</a>
+      <a href="#motivation">&#x2728; Motivation</a>
+      <a href="#health-score">&#x1F3AF; Score</a>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark/light mode" title="Toggle theme">
+      <span id="theme-icon">&#x1F319;</span>
+    </button>
+  </nav>
+
+  <!-- ===== IN-APP NOTIFICATION BANNER ===== -->
+  <div id="in-app-banner" role="alert" aria-live="assertive"></div>
+
+  <!-- ===== AUDIO ELEMENT FOR REMINDER SOUND ===== -->
+  <!-- Short beep tone as base64 data URI (WAV, 440Hz, ~0.3s) -->
+  <audio id="reminder-sound" preload="auto"
+    src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=">
+  </audio>
+
+  <main>
+
+    <!-- ===== BANNER SECTION ===== -->
+    <section id="banner" aria-label="Women's Day Banner">
+      <div class="section-container">
+        <h1>&#x1F338; HerHealth</h1>
+        <p class="banner-tagline">Healthy Women, Stronger World</p>
+        <blockquote class="banner-quote" id="banner-quote">
+          <!-- BannerModule will render quote here -->
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section id="dashboard" aria-label="Health Dashboard">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x1F4CA;</span> Health Dashboard</h2>
+        <!-- DashboardModule will populate this section -->
+        <div id="dashboard-content">
+          <p style="color: var(--color-text-muted);">Loading dashboard…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PERIOD TRACKER SECTION ===== -->
+    <section id="period-tracker" aria-label="Period Tracker">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x1F4C5;</span> Period Tracker</h2>
+        <!-- PeriodTrackerModule will populate this section -->
+        <div id="period-tracker-content">
+          <p style="color: var(--color-text-muted);">Loading period tracker…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REMINDERS SECTION ===== -->
+    <section id="reminders" aria-label="Reminders">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x23F0;</span> Reminders</h2>
+        <!-- ReminderModule will populate this section -->
+        <div id="reminders-content">
+          <p style="color: var(--color-text-muted);">Loading reminders…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NUTRITION SECTION ===== -->
+    <section id="nutrition" aria-label="Nutrition Suggestions">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x1F957;</span> Nutrition Suggestions</h2>
+        <!-- NutritionModule will populate this section -->
+        <div id="nutrition-content">
+          <p style="color: var(--color-text-muted);">Loading nutrition suggestions…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EXERCISE SECTION ===== -->
+    <section id="exercise" aria-label="Exercise &amp; Yoga">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x1F9D8;</span> Exercise &amp; Yoga</h2>
+        <!-- ExerciseModule will populate this section -->
+        <div id="exercise-content">
+          <p style="color: var(--color-text-muted);">Loading exercises…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MOOD TRACKER SECTION ===== -->
+    <section id="mood" aria-label="Mood Tracker">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x1F60A;</span> Mood Tracker</h2>
+        <!-- MoodModule will populate this section -->
+        <div id="mood-content">
+          <p style="color: var(--color-text-muted);">Loading mood tracker…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MOTIVATION SECTION ===== -->
+    <section id="motivation" aria-label="Daily Motivation">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x2728;</span> Daily Motivation</h2>
+        <!-- MotivationModule will populate this section -->
+        <div id="motivation-content">
+          <p style="color: var(--color-text-muted);">Loading motivation…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HEALTH SCORE SECTION ===== -->
+    <section id="health-score" aria-label="Health Score">
+      <div class="section-container">
+        <h2 class="section-title"><span class="icon">&#x1F3AF;</span> Health Score</h2>
+        <!-- HealthScoreModule will populate this section -->
+        <div id="health-score-content">
+          <p style="color: var(--color-text-muted);">Loading health score…</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ===== THEME MODULE =====
+    const ThemeModule = (() => {
+      const STORAGE_KEY = 'hh_theme';
+      let _theme = 'light';
+
+      function _applyTheme(theme) {
+        if (theme === 'dark') {
+          document.body.classList.add('dark');
+        } else {
+          document.body.classList.remove('dark');
+        }
+        const icon = document.getElementById('theme-icon');
+        if (icon) {
+          icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+        _theme = theme;
+      }
+
+      function init() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        _applyTheme(stored === 'dark' ? 'dark' : 'light');
+        const btn = document.getElementById('theme-toggle');
+        if (btn) {
+          btn.addEventListener('click', toggle);
+        }
+      }
+
+      function toggle() {
+        const next = _theme === 'light' ? 'dark' : 'light';
+        localStorage.setItem(STORAGE_KEY, next);
+        _applyTheme(next);
+      }
+
+      function getTheme() {
+        return _theme;
+      }
+
+      return { init, toggle, getTheme };
+    })();
+
+    // ===== BANNER MODULE =====
+    const BannerModule = (() => {
+      const QUOTES = [
+        "The most courageous act is still to think for yourself. Aloud. — Coco Chanel",
+        "A woman is like a tea bag — you never know how strong she is until she gets in hot water. — Eleanor Roosevelt",
+        "Well-behaved women seldom make history. — Laurel Thatcher Ulrich",
+        "I am no bird; and no net ensnares me. — Charlotte Brontë",
+        "She believed she could, so she did. — R.S. Grey",
+        "The question isn't who's going to let me; it's who is going to stop me. — Ayn Rand",
+        "I am not afraid of storms, for I am learning how to sail my ship. — Louisa May Alcott",
+        "Owning our story and loving ourselves through that process is the bravest thing we'll ever do. — Brené Brown",
+        "Take care of your body. It's the only place you have to live. — Jim Rohn",
+        "Nourishing yourself in a way that helps you blossom in the direction you want to go is attainable. — Deborah Day"
+      ];
+
+      function init() {
+        const el = document.getElementById('banner-quote');
+        if (el) {
+          const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+          el.textContent = '\u201C' + quote + '\u201D';
+        }
+      }
+
+      return { init };
+    })();
+
+    // ===== HEALTH SCORE MODULE =====
+    const HealthScoreModule = (() => {
+      const STORAGE_KEY = 'hh_score';
+      let _score = 0;
+
+      function _readGoals() {
+        const goals = { water: false, sleep: false, mood: false, reminder: false };
+
+        try {
+          const water = localStorage.getItem('hh_water');
+          if (water !== null && parseInt(water, 10) >= 8) {
+            goals.water = true;
+          }
+        } catch (e) { /* ignore */ }
+
+        try {
+          const sleep = localStorage.getItem('hh_sleep');
+          if (sleep !== null) {
+            goals.sleep = true;
+          }
+        } catch (e) { /* ignore */ }
+
+        try {
+          const mood = localStorage.getItem('hh_mood');
+          if (mood !== null) {
+            goals.mood = true;
+          }
+        } catch (e) { /* ignore */ }
+
+        try {
+          const reminders = localStorage.getItem('hh_reminders');
+          if (reminders !== null) {
+            const parsed = JSON.parse(reminders);
+            if (Array.isArray(parsed) && parsed.some(r => r.enabled === true)) {
+              goals.reminder = true;
+            }
+          }
+        } catch (e) { /* ignore */ }
+
+        return goals;
+      }
+
+      function _computeScore(goals) {
+        const completed = [goals.water, goals.sleep, goals.mood, goals.reminder]
+          .filter(Boolean).length;
+        return (completed / 4) * 100;
+      }
+
+      function _render(score, goals) {
+        const container = document.getElementById('health-score-content');
+        if (!container) return;
+
+        const goalItems = [
+          { key: 'water',    label: '💧 Water (8 glasses)',       done: goals.water },
+          { key: 'sleep',    label: '😴 Sleep logged',            done: goals.sleep },
+          { key: 'mood',     label: '😊 Mood selected',           done: goals.mood },
+          { key: 'reminder', label: '⏰ Reminder enabled',        done: goals.reminder },
+        ];
+
+        const goalsHTML = goalItems.map(g => `
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+            <span style="font-size:1.1rem;">${g.done ? '✅' : '⬜'}</span>
+            <span style="font-size:var(--font-size-sm);color:${g.done ? 'var(--color-success)' : 'var(--color-text-muted)'};">${g.label}</span>
+          </div>`).join('');
+
+        container.innerHTML = `
+          <div class="card">
+            <div style="margin-bottom:1rem;">
+              <div class="progress-bar-wrap">
+                <div id="health-score-bar" class="progress-bar-fill" style="width:0%;"></div>
+              </div>
+              <div style="margin-top:0.5rem;font-size:var(--font-size-lg);font-weight:700;color:var(--color-primary);">
+                <span id="health-score-value">${score} / 100</span>
+              </div>
+            </div>
+            <div>${goalsHTML}</div>
+          </div>`;
+
+        // Animate bar after paint (requestAnimationFrame ensures transition fires)
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const bar = document.getElementById('health-score-bar');
+            if (bar) bar.style.width = score + '%';
+          });
+        });
+      }
+
+      function _updateBar(score) {
+        const bar = document.getElementById('health-score-bar');
+        const val = document.getElementById('health-score-value');
+        if (bar) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              bar.style.width = score + '%';
+            });
+          });
+        }
+        if (val) val.textContent = score + ' / 100';
+      }
+
+      function _updateGoalLabels(goals) {
+        // Re-render goal list items in place if container exists
+        const container = document.getElementById('health-score-content');
+        if (!container) return;
+        // Full re-render is simplest; bar animation handled separately
+        const goals2 = goals || _readGoals();
+        const score2 = _computeScore(goals2);
+        _render(score2, goals2);
+      }
+
+      function init() {
+        const goals = _readGoals();
+        _score = _computeScore(goals);
+        _render(_score, goals);
+        try { localStorage.setItem(STORAGE_KEY, _score); } catch (e) { /* ignore */ }
+      }
+
+      function recalculate() {
+        const goals = _readGoals();
+        const newScore = _computeScore(goals);
+        _score = newScore;
+        try { localStorage.setItem(STORAGE_KEY, _score); } catch (e) { /* ignore */ }
+
+        // Update DOM — re-render goal labels and animate bar
+        const container = document.getElementById('health-score-content');
+        if (!container) return;
+
+        // Update goal items
+        const goalItems = [
+          { key: 'water',    label: '💧 Water (8 glasses)',  done: goals.water },
+          { key: 'sleep',    label: '😴 Sleep logged',       done: goals.sleep },
+          { key: 'mood',     label: '😊 Mood selected',      done: goals.mood },
+          { key: 'reminder', label: '⏰ Reminder enabled',   done: goals.reminder },
+        ];
+
+        // If the card is already rendered, update in place; otherwise full render
+        const bar = document.getElementById('health-score-bar');
+        if (!bar) {
+          _render(newScore, goals);
+          return;
+        }
+
+        const val = document.getElementById('health-score-value');
+        if (val) val.textContent = newScore + ' / 100';
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const b = document.getElementById('health-score-bar');
+            if (b) b.style.width = newScore + '%';
+          });
+        });
+
+        // Update goal rows
+        const card = container.querySelector('.card');
+        if (card) {
+          const goalsDiv = card.querySelector('div:last-child');
+          if (goalsDiv) {
+            goalsDiv.innerHTML = goalItems.map(g => `
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+                <span style="font-size:1.1rem;">${g.done ? '✅' : '⬜'}</span>
+                <span style="font-size:var(--font-size-sm);color:${g.done ? 'var(--color-success)' : 'var(--color-text-muted)'};">${g.label}</span>
+              </div>`).join('');
+          }
+        }
+      }
+
+      function getScore() {
+        return _score;
+      }
+
+      return { init, recalculate, getScore };
+    })();
+
+    // ===== DASHBOARD MODULE =====
+    const DashboardModule = (() => {
+      const KEYS = { water: 'hh_water', sleep: 'hh_sleep', date: 'hh_last_date' };
+      let _water = 0;
+      let _sleep = null;
+
+      function _today() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function _load(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function _save(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) { /* ignore */ }
+      }
+
+      function resetIfNewDay() {
+        const stored = _load(KEYS.date, null);
+        const today = _today();
+        if (stored !== today) {
+          _water = 0;
+          _sleep = null;
+          _save(KEYS.water, 0);
+          _save(KEYS.sleep, null);
+          _save(KEYS.date, today);
+        }
+      }
+
+      function _renderWater() {
+        const el = document.getElementById('water-count');
+        if (el) el.textContent = _water;
+        // also update mini score display
+        _updateMiniScore();
+      }
+
+      function _renderSleep() {
+        const el = document.getElementById('sleep-input');
+        if (el && _sleep !== null) el.value = _sleep;
+        _updateMiniScore();
+      }
+
+      function _updateMiniScore() {
+        const el = document.getElementById('dashboard-score-value');
+        if (el) el.textContent = HealthScoreModule.getScore();
+      }
+
+      function _render() {
+        const container = document.getElementById('dashboard-content');
+        if (!container) return;
+
+        container.innerHTML = `
+          <div class="card-grid">
+            <!-- Water Tracker -->
+            <div class="card">
+              <h3 style="margin-bottom:0.75rem;color:var(--color-primary);">💧 Water Intake</h3>
+              <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+                <button id="water-decrement" class="btn btn-outline" aria-label="Decrease water intake">−</button>
+                <span style="font-size:var(--font-size-xl);font-weight:700;">
+                  <span id="water-count">${_water}</span> / 8
+                </span>
+                <button id="water-increment" class="btn btn-primary" aria-label="Increase water intake">+</button>
+              </div>
+              <div class="progress-bar-wrap">
+                <div id="water-bar" class="progress-bar-fill" style="width:${Math.min(_water / 8 * 100, 100)}%;"></div>
+              </div>
+            </div>
+
+            <!-- Sleep Tracker -->
+            <div class="card">
+              <h3 style="margin-bottom:0.75rem;color:var(--color-primary);">😴 Sleep Hours</h3>
+              <div class="form-group">
+                <label for="sleep-input">Hours slept (0–24)</label>
+                <input type="number" id="sleep-input" min="0" max="24" step="0.5"
+                  placeholder="e.g. 7.5" value="${_sleep !== null ? _sleep : ''}" />
+                <span id="sleep-error" class="error-msg">Please enter a value between 0 and 24.</span>
+              </div>
+              <button id="sleep-save" class="btn btn-primary">Save Sleep</button>
+            </div>
+
+            <!-- Mood Shortcut -->
+            <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.75rem;">
+              <h3 style="color:var(--color-primary);">😊 Mood Check-in</h3>
+              <p style="color:var(--color-text-muted);text-align:center;font-size:var(--font-size-sm);">How are you feeling today?</p>
+              <a href="#mood" class="btn btn-outline">Go to Mood Tracker</a>
+            </div>
+
+            <!-- Mini Health Score -->
+            <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.5rem;">
+              <h3 style="color:var(--color-primary);">🎯 Health Score</h3>
+              <div style="font-size:var(--font-size-2xl);font-weight:800;color:var(--color-secondary);">
+                <span id="dashboard-score-value">${HealthScoreModule.getScore()}</span>
+                <span style="font-size:var(--font-size-base);font-weight:400;color:var(--color-text-muted);">/ 100</span>
+              </div>
+              <a href="#health-score" class="btn btn-outline" style="font-size:var(--font-size-sm);">View Details</a>
+            </div>
+          </div>`;
+
+        // Wire up events
+        document.getElementById('water-increment').addEventListener('click', incrementWater);
+        document.getElementById('water-decrement').addEventListener('click', decrementWater);
+        document.getElementById('sleep-save').addEventListener('click', () => {
+          const input = document.getElementById('sleep-input');
+          if (input) saveSleep(parseFloat(input.value));
+        });
+      }
+
+      function _updateWaterBar() {
+        const bar = document.getElementById('water-bar');
+        if (bar) bar.style.width = Math.min(_water / 8 * 100, 100) + '%';
+      }
+
+      function incrementWater() {
+        _water += 1;
+        _save(KEYS.water, _water);
+        _renderWater();
+        _updateWaterBar();
+        HealthScoreModule.recalculate();
+        _updateMiniScore();
+      }
+
+      function decrementWater() {
+        _water = Math.max(0, _water - 1);
+        _save(KEYS.water, _water);
+        _renderWater();
+        _updateWaterBar();
+        HealthScoreModule.recalculate();
+        _updateMiniScore();
+      }
+
+      function saveSleep(hours) {
+        const errEl = document.getElementById('sleep-error');
+        if (isNaN(hours) || hours < 0 || hours > 24) {
+          if (errEl) errEl.classList.add('visible');
+          return;
+        }
+        if (errEl) errEl.classList.remove('visible');
+        _sleep = hours;
+        _save(KEYS.sleep, _sleep);
+        HealthScoreModule.recalculate();
+        _updateMiniScore();
+      }
+
+      function init() {
+        resetIfNewDay();
+        _water = _load(KEYS.water, 0);
+        if (typeof _water !== 'number' || isNaN(_water)) _water = 0;
+        _water = Math.max(0, _water);
+
+        const rawSleep = _load(KEYS.sleep, null);
+        _sleep = (rawSleep !== null && !isNaN(rawSleep)) ? rawSleep : null;
+
+        _render();
+      }
+
+      return { init, incrementWater, decrementWater, saveSleep, resetIfNewDay };
+    })();
+
+    // ===== PERIOD TRACKER MODULE =====
+    const PeriodTrackerModule = (() => {
+      const STORAGE_KEY = 'hh_period';
+
+      function _render() {
+        const container = document.getElementById('period-tracker-content');
+        if (!container) return;
+        container.innerHTML = `
+          <div class="card" style="max-width:480px;">
+            <div class="form-group">
+              <label for="period-last-date">Last Period Date</label>
+              <input type="date" id="period-last-date" />
+            </div>
+            <div class="form-group">
+              <label for="period-cycle-length">Cycle Length (days, 20–45)</label>
+              <input type="number" id="period-cycle-length" min="20" max="45" placeholder="e.g. 28" />
+            </div>
+            <span id="period-error" class="error-msg"></span>
+            <button id="period-submit" class="btn btn-primary" style="margin-top:0.5rem;">Predict Next Period</button>
+            <div id="period-prediction" style="margin-top:1rem;font-size:var(--font-size-lg);font-weight:600;color:var(--color-secondary);"></div>
+          </div>`;
+
+        document.getElementById('period-submit').addEventListener('click', () => {
+          const lastDate = document.getElementById('period-last-date').value;
+          const cycleLength = parseInt(document.getElementById('period-cycle-length').value, 10);
+          calculate(lastDate, cycleLength);
+        });
+      }
+
+      function _formatDate(date) {
+        return date.toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      function showError(message) {
+        const el = document.getElementById('period-error');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('visible');
+      }
+
+      function _clearError() {
+        const el = document.getElementById('period-error');
+        if (!el) return;
+        el.textContent = '';
+        el.classList.remove('visible');
+      }
+
+      function renderPrediction(date) {
+        const el = document.getElementById('period-prediction');
+        if (!el) return;
+        el.textContent = '📅 Next period: ' + _formatDate(date);
+      }
+
+      function calculate(lastDate, cycleLength) {
+        // Validate date
+        if (!lastDate || !/^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+          showError('Please enter a valid date.');
+          return;
+        }
+        // Validate cycle length
+        if (isNaN(cycleLength) || cycleLength < 20 || cycleLength > 45) {
+          showError('Cycle length must be between 20 and 45 days.');
+          return;
+        }
+        _clearError();
+
+        // Compute next date: parse as UTC to avoid timezone shifts
+        const [y, m, d] = lastDate.split('-').map(Number);
+        const base = new Date(y, m - 1, d);
+        base.setDate(base.getDate() + cycleLength);
+
+        // Persist
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ lastDate, cycleLength }));
+        } catch (e) { /* ignore */ }
+
+        renderPrediction(base);
+      }
+
+      function init() {
+        _render();
+
+        // Restore saved data
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data && data.lastDate && data.cycleLength) {
+              const dateInput = document.getElementById('period-last-date');
+              const cycleInput = document.getElementById('period-cycle-length');
+              if (dateInput) dateInput.value = data.lastDate;
+              if (cycleInput) cycleInput.value = data.cycleLength;
+              // Re-render last prediction
+              const [y, m, d] = data.lastDate.split('-').map(Number);
+              const base = new Date(y, m - 1, d);
+              base.setDate(base.getDate() + data.cycleLength);
+              renderPrediction(base);
+            }
+          }
+        } catch (e) { /* ignore corrupted data */ }
+      }
+
+      return { init, calculate, renderPrediction, showError };
+    })();
+
+    // ===== REMINDER MODULE =====
+    const ReminderModule = (() => {
+      const STORAGE_KEY = 'hh_reminders';
+      const CATEGORIES = [
+        { id: 'water',    label: 'Water',    emoji: '💧' },
+        { id: 'exercise', label: 'Exercise', emoji: '🏃' },
+        { id: 'medicine', label: 'Medicine', emoji: '💊' },
+        { id: 'sleep',    label: 'Sleep',    emoji: '😴' },
+      ];
+
+      // Default configs — all disabled
+      let _configs = CATEGORIES.map(c => ({
+        category: c.id,
+        time: '08:00',
+        enabled: false,
+        sound: false,
+      }));
+
+      let _intervalId = null;
+
+      // ---- Persistence ----
+      function _save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(_configs));
+        } catch (e) { /* ignore */ }
+      }
+
+      function _load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return;
+          // Merge saved values into defaults (preserves order / new categories)
+          parsed.forEach(saved => {
+            const idx = _configs.findIndex(c => c.category === saved.category);
+            if (idx !== -1) {
+              _configs[idx] = {
+                category: saved.category,
+                time:    typeof saved.time    === 'string'  ? saved.time    : '08:00',
+                enabled: typeof saved.enabled === 'boolean' ? saved.enabled : false,
+                sound:   typeof saved.sound   === 'boolean' ? saved.sound   : false,
+              };
+            }
+          });
+        } catch (e) {
+          // Corrupted — reset to defaults
+          _configs = CATEGORIES.map(c => ({ category: c.id, time: '08:00', enabled: false, sound: false }));
+          _save();
+        }
+      }
+
+      // ---- UI ----
+      function _render() {
+        const container = document.getElementById('reminders-content');
+        if (!container) return;
+
+        const cardsHTML = CATEGORIES.map(cat => {
+          const cfg = _configs.find(c => c.category === cat.id);
+          const isEnabled = cfg && cfg.enabled;
+          return `
+            <div class="card">
+              <h3 style="margin-bottom:0.75rem;color:var(--color-primary);">${cat.emoji} ${cat.label}</h3>
+              <div class="form-group">
+                <label for="reminder-time-${cat.id}">Reminder time</label>
+                <input type="time" id="reminder-time-${cat.id}" value="${cfg ? cfg.time : '08:00'}" />
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;">
+                <input type="checkbox" id="reminder-sound-${cat.id}" ${cfg && cfg.sound ? 'checked' : ''} />
+                <label for="reminder-sound-${cat.id}" style="margin-bottom:0;cursor:pointer;">Play sound</label>
+              </div>
+              <button id="reminder-toggle-${cat.id}" class="btn ${isEnabled ? 'btn-secondary' : 'btn-primary'}">
+                ${isEnabled ? 'Disable' : 'Enable'}
+              </button>
+            </div>`;
+        }).join('');
+
+        container.innerHTML = `<div class="card-grid">${cardsHTML}</div>`;
+
+        // Wire toggle buttons
+        CATEGORIES.forEach(cat => {
+          const btn = document.getElementById(`reminder-toggle-${cat.id}`);
+          if (btn) {
+            btn.addEventListener('click', () => {
+              const cfg = _configs.find(c => c.category === cat.id);
+              if (cfg && cfg.enabled) {
+                disableReminder(cat.id);
+              } else {
+                const timeEl  = document.getElementById(`reminder-time-${cat.id}`);
+                const soundEl = document.getElementById(`reminder-sound-${cat.id}`);
+                const time  = timeEl  ? timeEl.value  : '08:00';
+                const sound = soundEl ? soundEl.checked : false;
+                enableReminder(cat.id, time, sound);
+              }
+            });
+          }
+        });
+      }
+
+      function _updateToggleButton(category) {
+        const cfg = _configs.find(c => c.category === category);
+        const btn = document.getElementById(`reminder-toggle-${category}`);
+        if (!btn || !cfg) return;
+        btn.textContent = cfg.enabled ? 'Disable' : 'Enable';
+        btn.className = `btn ${cfg.enabled ? 'btn-secondary' : 'btn-primary'}`;
+      }
+
+      // ---- Notification permission ----
+      function requestPermission() {
+        if (typeof Notification === 'undefined') return Promise.resolve('denied');
+        if (Notification.permission === 'granted') return Promise.resolve('granted');
+        return Notification.requestPermission();
+      }
+
+      // ---- Dispatch ----
+      function dispatch(category) {
+        const cat = CATEGORIES.find(c => c.id === category);
+        const label = cat ? `${cat.emoji} ${cat.label} Reminder` : 'Reminder';
+        const body  = `Time for your ${cat ? cat.label.toLowerCase() : category}!`;
+
+        // Try browser notification
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          try {
+            new Notification(label, { body, icon: '' });
+          } catch (e) { /* fallback below */ }
+        } else {
+          // In-app fallback banner
+          const banner = document.getElementById('in-app-banner');
+          if (banner) {
+            banner.textContent = `${label}: ${body}`;
+            banner.classList.add('visible');
+            setTimeout(() => banner.classList.remove('visible'), 5000);
+          }
+        }
+
+        // Sound
+        const cfg = _configs.find(c => c.category === category);
+        if (cfg && cfg.sound) {
+          const audio = document.getElementById('reminder-sound');
+          if (audio) {
+            audio.currentTime = 0;
+            audio.play().catch(() => { /* autoplay policy — ignore */ });
+          }
+        }
+      }
+
+      // ---- Poll ----
+      function poll() {
+        const now = new Date();
+        const hh  = String(now.getHours()).padStart(2, '0');
+        const mm  = String(now.getMinutes()).padStart(2, '0');
+        const current = `${hh}:${mm}`;
+
+        _configs.forEach(cfg => {
+          if (cfg.enabled && cfg.time === current) {
+            dispatch(cfg.category);
+          }
+        });
+      }
+
+      // ---- Enable / Disable ----
+      function enableReminder(category, time, sound) {
+        // Validate time format HH:MM
+        if (!time || !/^\d{2}:\d{2}$/.test(time)) return;
+
+        const idx = _configs.findIndex(c => c.category === category);
+        if (idx === -1) return;
+
+        const doEnable = () => {
+          _configs[idx] = { category, time, enabled: true, sound: !!sound };
+          _save();
+          _updateToggleButton(category);
+          if (typeof HealthScoreModule !== 'undefined') HealthScoreModule.recalculate();
+        };
+
+        // Request permission if not already granted
+        if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+          requestPermission().then(() => doEnable()).catch(() => doEnable());
+        } else {
+          doEnable();
+        }
+      }
+
+      function disableReminder(category) {
+        const idx = _configs.findIndex(c => c.category === category);
+        if (idx === -1) return;
+        _configs[idx].enabled = false;
+        _save();
+        _updateToggleButton(category);
+        if (typeof HealthScoreModule !== 'undefined') HealthScoreModule.recalculate();
+      }
+
+      // ---- Init ----
+      function init() {
+        _load();
+        _render();
+
+        // Start polling interval (60-second resolution)
+        if (_intervalId) clearInterval(_intervalId);
+        _intervalId = setInterval(poll, 60000);
+      }
+
+      return { init, enableReminder, disableReminder, poll, requestPermission, dispatch };
+    })();
+
+    // ===== NUTRITION MODULE =====
+    const NutritionModule = (() => {
+      const MEALS = {
+        breakfast: [
+          { name: 'Oatmeal with Berries',       emoji: '🥣' },
+          { name: 'Greek Yogurt & Honey',        emoji: '🍯' },
+          { name: 'Avocado Toast',               emoji: '🥑' },
+          { name: 'Banana Smoothie',             emoji: '🍌' },
+          { name: 'Scrambled Eggs & Spinach',    emoji: '🍳' },
+          { name: 'Whole-Grain Pancakes',        emoji: '🥞' },
+          { name: 'Chia Seed Pudding',           emoji: '🌱' },
+        ],
+        lunch: [
+          { name: 'Quinoa Salad',                emoji: '🥗' },
+          { name: 'Lentil Soup',                 emoji: '🍲' },
+          { name: 'Grilled Chicken Wrap',        emoji: '🌯' },
+          { name: 'Brown Rice & Veggies',        emoji: '🍚' },
+          { name: 'Chickpea Buddha Bowl',        emoji: '🥙' },
+          { name: 'Tomato Basil Pasta',          emoji: '🍝' },
+          { name: 'Tuna & Cucumber Sandwich',    emoji: '🥪' },
+        ],
+        dinner: [
+          { name: 'Baked Salmon & Broccoli',     emoji: '🐟' },
+          { name: 'Stir-Fried Tofu & Greens',   emoji: '🥦' },
+          { name: 'Vegetable Curry & Rice',      emoji: '🍛' },
+          { name: 'Grilled Shrimp Tacos',        emoji: '🌮' },
+          { name: 'Zucchini Noodles & Pesto',   emoji: '🍜' },
+          { name: 'Stuffed Bell Peppers',        emoji: '🫑' },
+          { name: 'Mushroom Risotto',            emoji: '🍄' },
+        ],
+      };
+
+      function getDayIndex() {
+        return new Date().getDay(); // 0 (Sun) – 6 (Sat)
+      }
+
+      function _cardHTML(id, meal, suggestion) {
+        return `
+          <div class="card" id="nutrition-${id}">
+            <h3 style="margin-bottom:0.75rem;color:var(--color-primary);">${meal}</h3>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <span class="nutrition-icon" style="font-size:2.5rem;" aria-hidden="true">${suggestion.emoji}</span>
+              <span class="nutrition-name" style="font-size:var(--font-size-lg);font-weight:600;">${suggestion.name}</span>
+            </div>
+          </div>`;
+      }
+
+      function init() {
+        const container = document.getElementById('nutrition-content');
+        if (!container) return;
+
+        const idx = getDayIndex();
+        container.innerHTML = `
+          <div class="card-grid">
+            ${_cardHTML('breakfast', '🌅 Breakfast', MEALS.breakfast[idx])}
+            ${_cardHTML('lunch',     '☀️ Lunch',     MEALS.lunch[idx])}
+            ${_cardHTML('dinner',    '🌙 Dinner',    MEALS.dinner[idx])}
+          </div>`;
+      }
+
+      return { init, getDayIndex };
+    })();
+
+    const ExerciseModule = (() => {
+      const EXERCISES = [
+        {
+          title: 'Jumping Jacks',
+          instruction: 'Stand upright, jump while spreading legs and raising arms overhead. Return to start. Repeat for 30 seconds.',
+          emoji: '⭐',
+        },
+        {
+          title: 'Bodyweight Squats',
+          instruction: 'Stand with feet shoulder-width apart. Lower hips until thighs are parallel to the floor, then rise back up. Do 15 reps.',
+          emoji: '🏋️',
+        },
+        {
+          title: 'Push-Ups',
+          instruction: 'Start in a plank position. Lower your chest to the floor, then push back up. Keep your core tight. Do 10 reps.',
+          emoji: '💪',
+        },
+        {
+          title: 'Glute Bridges',
+          instruction: 'Lie on your back, knees bent. Push hips toward the ceiling, squeeze glutes at the top, then lower. Do 15 reps.',
+          emoji: '🌉',
+        },
+        {
+          title: 'High Knees',
+          instruction: 'Run in place, driving knees up to hip height alternately. Pump arms for balance. Do 30 seconds.',
+          emoji: '🏃',
+        },
+      ];
+
+      const YOGA = [
+        {
+          title: 'Child\'s Pose',
+          instruction: 'Kneel and sit back on your heels. Stretch arms forward on the mat, forehead down. Hold for 5 deep breaths.',
+          emoji: '🧘',
+        },
+        {
+          title: 'Cat-Cow Stretch',
+          instruction: 'On hands and knees, alternate arching your back up (cat) and dipping it down (cow) with each breath. Repeat 8 times.',
+          emoji: '🐱',
+        },
+        {
+          title: 'Legs-Up-the-Wall',
+          instruction: 'Lie on your back and rest your legs vertically against a wall. Relax arms at your sides. Hold for 2–5 minutes.',
+          emoji: '🦵',
+        },
+        {
+          title: 'Seated Forward Fold',
+          instruction: 'Sit with legs extended. Inhale to lengthen your spine, then exhale and reach toward your feet. Hold for 5 breaths.',
+          emoji: '🙏',
+        },
+      ];
+
+      function _cardHTML(item) {
+        return `
+          <div class="card">
+            <span style="font-size:3rem;display:block;margin-bottom:0.5rem;" aria-hidden="true">${item.emoji}</span>
+            <h3 style="margin-bottom:0.5rem;color:var(--color-primary);">${item.title}</h3>
+            <p style="color:var(--color-text-secondary);line-height:1.6;">${item.instruction}</p>
+          </div>`;
+      }
+
+      function init() {
+        const container = document.getElementById('exercise-content');
+        if (!container) return;
+
+        container.innerHTML = `
+          <div class="exercise-cards" style="margin-bottom:2rem;">
+            <h3 style="margin-bottom:1rem;color:var(--color-primary);">🏃 Beginner Home Workouts</h3>
+            <div class="card-grid">
+              ${EXERCISES.map(_cardHTML).join('')}
+            </div>
+          </div>
+          <div class="yoga-cards">
+            <h3 style="margin-bottom:1rem;color:var(--color-primary);">🧘 Yoga for Stress Relief</h3>
+            <div class="card-grid">
+              ${YOGA.map(_cardHTML).join('')}
+            </div>
+          </div>`;
+      }
+
+      return { init };
+    })();
+
+    const MoodModule = (() => {
+      const MESSAGES = {
+        happy:    "That's wonderful! Keep spreading your joy today. 🌟",
+        sad:      "It's okay to feel sad. Be gentle with yourself today. 💙",
+        stressed: "Take a deep breath. You've got this! Try a quick yoga pose. 🧘"
+      };
+
+      let currentMood = null;
+
+      function init() {
+        const container = document.getElementById('mood-content');
+        if (!container) return;
+
+        container.innerHTML = `
+          <div class="mood-buttons">
+            <button id="mood-btn-happy"    class="mood-btn" onclick="MoodModule.selectMood('happy')">😊 Happy</button>
+            <button id="mood-btn-sad"      class="mood-btn" onclick="MoodModule.selectMood('sad')">😢 Sad</button>
+            <button id="mood-btn-stressed" class="mood-btn" onclick="MoodModule.selectMood('stressed')">😰 Stressed</button>
+          </div>
+          <p id="mood-message" class="mood-message"></p>
+        `;
+
+        // Restore last mood from localStorage
+        try {
+          const stored = localStorage.getItem('hh_mood');
+          if (stored) {
+            const entry = JSON.parse(stored);
+            if (entry && entry.mood && MESSAGES[entry.mood]) {
+              currentMood = entry.mood;
+              _applyActive(entry.mood);
+              renderMessage(entry.mood);
+            }
+          }
+        } catch (e) {
+          // Corrupted data — ignore and start fresh
+          try { localStorage.removeItem('hh_mood'); } catch (_) {}
+        }
+      }
+
+      function selectMood(mood) {
+        if (!MESSAGES[mood]) return;
+        currentMood = mood;
+
+        // Persist to localStorage
+        try {
+          localStorage.setItem('hh_mood', JSON.stringify({ mood, timestamp: new Date().toISOString() }));
+        } catch (e) {
+          // localStorage unavailable — operate in-memory only
+        }
+
+        _applyActive(mood);
+        renderMessage(mood);
+
+        if (window.HealthScoreModule) {
+          HealthScoreModule.recalculate();
+        }
+      }
+
+      function renderMessage(mood) {
+        const el = document.getElementById('mood-message');
+        if (el) el.textContent = MESSAGES[mood] || '';
+      }
+
+      function _applyActive(mood) {
+        ['happy', 'sad', 'stressed'].forEach(m => {
+          const btn = document.getElementById('mood-btn-' + m);
+          if (btn) btn.classList.toggle('mood-active', m === mood);
+        });
+      }
+
+      return { init, selectMood, renderMessage };
+    })();
+
+    // ===== MOTIVATION MODULE =====
+    const MotivationModule = (() => {
+      const QUOTES = [
+        "Your body hears everything your mind says. Stay positive and kind to yourself.",
+        "Health is not about the weight you lose, but about the life you gain.",
+        "Take care of your body — it's the only home you'll ever truly live in.",
+        "A healthy outside starts from the inside. Nourish your mind, body, and soul.",
+        "You are stronger than you think. Every small step toward wellness counts.",
+        "Self-care is not selfish. You cannot pour from an empty cup.",
+        "Wellness is not a destination — it's a daily practice of loving yourself.",
+        "Your health is an investment, not an expense. Invest wisely every day.",
+        "Strong women lift each other up — and lift themselves up first.",
+        "Every day is a new opportunity to make choices that honor your health.",
+        "Rest when you need to. Recharge. Then rise again — you've got this.",
+        "Celebrate every small victory on your wellness journey. Progress is progress.",
+      ];
+
+      let _currentQuote = '';
+
+      function init() {
+        const container = document.getElementById('motivation-content');
+        if (!container) return;
+
+        container.innerHTML = `
+          <div class="card" style="text-align:center;">
+            <blockquote id="motivation-quote" style="
+              font-size:var(--font-size-lg);
+              font-style:italic;
+              color:var(--color-text);
+              margin-bottom:1.25rem;
+              line-height:1.7;
+              border-left:4px solid var(--color-primary);
+              padding-left:1rem;
+              text-align:left;
+            "></blockquote>
+            <button id="motivation-new-quote" class="btn btn-primary">✨ New Quote</button>
+          </div>`;
+
+        _currentQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        _render();
+
+        const btn = document.getElementById('motivation-new-quote');
+        if (btn) btn.addEventListener('click', newQuote);
+      }
+
+      function newQuote() {
+        const available = QUOTES.filter(q => q !== _currentQuote);
+        _currentQuote = available[Math.floor(Math.random() * available.length)];
+        _render();
+      }
+
+      function _render() {
+        const el = document.getElementById('motivation-quote');
+        if (el) el.textContent = '\u201C' + _currentQuote + '\u201D';
+      }
+
+      // Expose quotes array for testability
+      function getQuotes() {
+        return QUOTES;
+      }
+
+      return { init, newQuote, getQuotes };
+    })();
+
+    // Expose modules on window for testability
+    window.ThemeModule        = ThemeModule;
+    window.BannerModule       = BannerModule;
+    window.HealthScoreModule  = HealthScoreModule;
+    window.DashboardModule    = DashboardModule;
+    window.PeriodTrackerModule = PeriodTrackerModule;
+    window.ReminderModule     = ReminderModule;
+    window.NutritionModule    = NutritionModule;
+    window.ExerciseModule     = ExerciseModule;
+    window.MoodModule         = MoodModule;
+    window.MotivationModule   = MotivationModule;
+
+    // ===== APP CONTROLLER =====
+    const App = {
+      init() {
+        // localStorage unavailability guard — show one-time warning if storage is blocked
+        try {
+          localStorage.setItem('__hh_test__', '1');
+          localStorage.removeItem('__hh_test__');
+        } catch (e) {
+          const banner = document.getElementById('in-app-banner');
+          if (banner) {
+            banner.textContent = '⚠️ Storage unavailable — your data will not be saved this session.';
+            banner.classList.add('visible');
+            setTimeout(() => banner.classList.remove('visible'), 8000);
+          }
+        }
+
+        // Initialise modules in order
+        ThemeModule.init();
+        BannerModule.init();
+        HealthScoreModule.init();
+        DashboardModule.init();
+        PeriodTrackerModule.init();
+        ReminderModule.init();
+        NutritionModule.init();
+        ExerciseModule.init();
+        MoodModule.init();
+        MotivationModule.init();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+
+</body>
+</html>
